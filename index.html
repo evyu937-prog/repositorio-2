@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Gasolinera Full</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .producto {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #2a5298;
+        }
+        
+        .producto h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #2a5298;
+            background: #f0f8ff;
+        }
+        
+        .resultado {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 2px solid #b8daff;
+        }
+        
+        .resultado p {
+            margin: 5px 0;
+            color: #1e3c72;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .total {
+            font-size: 20px;
+            color: #28a745 !important;
+            padding-top: 5px;
+            border-top: 1px solid #b8daff;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #218838;
+        }
+        
+        .info {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #856404;
+        }
+        
+        .modo-activo {
+            font-size: 11px;
+            color: #28a745;
+            margin-top: 5px;
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        .modo-inactivo {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+            font-weight: normal;
+            text-align: right;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛢️ Calculadora Gasolinera Full Pro</h1>
+        
+        <div class="info">
+            💡 Tip: Escribe en CUALQUIER campo (Galones, Litros o Cantidad $) y los demás se calculan automáticamente. Los precios se guardan semanalmente.
+        </div>
+        
+        <!-- SUPER -->
+        <div class="producto">
+            <h2>⛽ SUPER</h2>
+            <div class="input-group">
+                <label for="precio-super">Precio por litro ($):</label>
+                <input type="number" id="precio-super" step="0.01" placeholder="Ej: 22.50" onchange="guardarPrecios()">
+            </div>
+            <div class="input-group">
+                <label for="galones-super">Galones:</label>
+                <input type="number" id="galones-super" step="0.01" placeholder="Ej: 10" oninput="calcularDesdeGalones('super')">
+                <div class="modo-activo" id="modo-super"></div>
+            </div>
+            <div class="input-group">
+                <label for="litros-super">Litros:</label>
+                <input type="number" id="litros-super" step="0.01" placeholder="Ej: 37.85" oninput="calcularDesdeLitros('super')">
+            </div>
+            <div class="input-group">
+                <label for="cantidad-super">Cantidad en $:</label>
+                <input type="number" id="cantidad-super" step="0.01" placeholder="Ej: 851.63" oninput="calcularDesdeCantidad('super')">
+            </div>
+            <div class="resultado" id="resultado-super">
+                <p>Litros: <span id="litros-calc-super">0.00</span> L</p>
+                <p>Galones: <span id="galones-calc-super">0.00</span> gal</p>
+                <p class="total">Total: $<span id="total-super">0.00</span></p>
+            </div>
+        </div>
+        
+        <!-- REGULAR -->
+        <div class="producto">
+            <h2>🔧 REGULAR</h2>
+            <div class="input-group">
+                <label for="precio-regular">Precio por litro ($):</label>
+                <input type="number" id="precio-regular" step="0.01" placeholder="Ej: 20.80" onchange="guardarPrecios()">
+            </div>
+            <div class="input-group">
+                <label for="galones-regular">Galones:</label>
+                <input type="number" id="galones-regular" step="0.01" placeholder="Ej: 10" oninput="calcularDesdeGalones('regular')">
+                <div class="modo-activo" id="modo-regular"></div>
+            </div>
+            <div class="input-group">
+                <label for="litros-regular">Litros:</label>
+                <input type="number" id="litros-regular" step="0.01" placeholder="Ej: 37.85" oninput="calcularDesdeLitros('regular')">
+            </div>
+            <div class="input-group">
+                <label for="cantidad-regular">Cantidad en $:</label>
+                <input type="number" id="cantidad-regular" step="0.01" placeholder="Ej: 787.37" oninput="calcularDesdeCantidad('regular')">
+            </div>
+            <div class="resultado" id="resultado-regular">
+                <p>Litros: <span id="litros-calc-regular">0.00</span> L</p>
+                <p>Galones: <span id="galones-calc-regular">0.00</span> gal</p>
+                <p class="total">Total: $<span id="total-regular">0.00</span></p>
+            </div>
+        </div>
+        
+        <!-- DIESEL -->
+        <div class="producto">
+            <h2>🚛 DIESEL</h2>
+            <div class="input-group">
+                <label for="precio-diesel">Precio por litro ($):</label>
+                <input type="number" id="precio-diesel" step="0.01" placeholder="Ej: 21.60" onchange="guardarPrecios()">
+            </div>
+            <div class="input-group">
+                <label for="galones-diesel">Galones:</label>
+                <input type="number" id="galones-diesel" step="0.01" placeholder="Ej: 10" oninput="calcularDesdeGalones('diesel')">
+                <div class="modo-activo" id="modo-diesel"></div>
+            </div>
+            <div class="input-group">
+                <label for="litros-diesel">Litros:</label>
+                <input type="number" id="litros-diesel" step="0.01" placeholder="Ej: 37.85" oninput="calcularDesdeLitros('diesel')">
+            </div>
+            <div class="input-group">
+                <label for="cantidad-diesel">Cantidad en $:</label>
+                <input type="number" id="cantidad-diesel" step="0.01" placeholder="Ej: 817.65" oninput="calcularDesdeCantidad('diesel')">
+            </div>
+            <div class="resultado" id="resultado-diesel">
+                <p>Litros: <span id="litros-calc-diesel">0.00</span> L</p>
+                <p>Galones: <span id="galones-calc-diesel">0.00</span> gal</p>
+                <p class="total">Total: $<span id="total-diesel">0.00</span></p>
+            </div>
+        </div>
+        
+        <button onclick="limpiarTodo()">🔄 Limpiar Todo</button>
+    </div>
+
+    <script>
+        // Factor de conversión: 1 galón = 3.78541 litros [^6^][^3^]
+        const FACTOR_CONVERSION = 3.78541;
+        
+        // Cargar precios guardados al iniciar
+        window.onload = function() {
+            document.getElementById('precio-super').value = localStorage.getItem('precioSuper') || '';
+            document.getElementById('precio-regular').value = localStorage.getItem('precioRegular') || '';
+            document.getElementById('precio-diesel').value = localStorage.getItem('precioDiesel') || '';
+        };
+        
+        // Guardar precios en localStorage
+        function guardarPrecios() {
+            localStorage.setItem('precioSuper', document.getElementById('precio-super').value);
+            localStorage.setItem('precioRegular', document.getElementById('precio-regular').value);
+            localStorage.setItem('precioDiesel', document.getElementById('precio-diesel').value);
+        }
+        
+        // Función genérica para limpiar otros campos
+        function limpiarOtrosCampos(tipo, campoActivo) {
+            const campos = ['galones', 'litros', 'cantidad'];
+            campos.forEach(campo => {
+                if (campo !== campoActivo) {
+                    document.getElementById(`${campo}-${tipo}`).value = '';
+                }
+            });
+        }
+        
+        // Calcular desde Galones
+        function calcularDesdeGalones(tipo) {
+            const galones = parseFloat(document.getElementById(`galones-${tipo}`).value) || 0;
+            
+            if (galones > 0) {
+                limpiarOtrosCampos(tipo, 'galones');
+                const litros = galones * FACTOR_CONVERSION;
+                const precio = parseFloat(document.getElementById(`precio-${tipo}`).value) || 0;
+                const total = litros * precio;
+                
+                document.getElementById(`litros-calc-${tipo}`).textContent = litros.toFixed(2);
+                document.getElementById(`galones-calc-${tipo}`).textContent = galones.toFixed(2);
+                document.getElementById(`total-${tipo}`).textContent = total.toFixed(2);
+                
+                document.getElementById(`modo-${tipo}`).textContent = '✓ Modo: Galones → Litros';
+            }
+        }
+        
+        // Calcular desde Litros
+        function calcularDesdeLitros(tipo) {
+            const litros = parseFloat(document.getElementById(`litros-${tipo}`).value) || 0;
+            
+            if (litros > 0) {
+                limpiarOtrosCampos(tipo, 'litros');
+                const galones = litros / FACTOR_CONVERSION;
+                const precio = parseFloat(document.getElementById(`precio-${tipo}`).value) || 0;
+                const total = litros * precio;
+                
+                document.getElementById(`litros-calc-${tipo}`).textContent = litros.toFixed(2);
+                document.getElementById(`galones-calc-${tipo}`).textContent = galones.toFixed(2);
+                document.getElementById(`total-${tipo}`).textContent = total.toFixed(2);
+                
+                document.getElementById(`modo-${tipo}`).textContent = '✓ Modo: Litros → Galones';
+            }
+        }
+        
+        // Calcular desde Cantidad ($)
+        function calcularDesdeCantidad(tipo) {
+            const cantidad = parseFloat(document.getElementById(`cantidad-${tipo}`).value) || 0;
+            
+            if (cantidad > 0) {
+                limpiarOtrosCampos(tipo, 'cantidad');
+                const precio = parseFloat(document.getElementById(`precio-${tipo}`).value) || 0;
+                
+                if (precio > 0) {
+                    const litros = cantidad / precio;
+                    const galones = litros / FACTOR_CONVERSION;
+                    
+                    document.getElementById(`litros-calc-${tipo}`).textContent = litros.toFixed(2);
+                    document.getElementById(`galones-calc-${tipo}`).textContent = galones.toFixed(2);
+                    document.getElementById(`total-${tipo}`).textContent = cantidad.toFixed(2);
+                    
+                    document.getElementById(`modo-${tipo}`).textContent = '✓ Modo: $ → Litros + Galones';
+                } else {
+                    alert('Primero ingresa el precio por litro');
+                    document.getElementById(`cantidad-${tipo}`).value = '';
+                }
+            }
+        }
+        
+        // Limpiar todos los campos
+        function limpiarTodo() {
+            const tipos = ['super', 'regular', 'diesel'];
+            
+            tipos.forEach(tipo => {
+                // Limpiar campos de entrada
+                document.getElementById(`galones-${tipo}`).value = '';
+                document.getElementById(`litros-${tipo}`).value = '';
+                document.getElementById(`cantidad-${tipo}`).value = '';
+                
+                // Resetear resultados
+                document.getElementById(`litros-calc-${tipo}`).textContent = '0.00';
+                document.getElementById(`galones-calc-${tipo}`).textContent = '0.00';
+                document.getElementById(`total-${tipo}`).textContent = '0.00';
+                
+                // Limpiar modos
+                document.getElementById(`modo-${tipo}`).textContent = '';
+            });
+        }
+    </script>
+</body>
+</html>
